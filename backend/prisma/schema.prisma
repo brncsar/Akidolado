@@ -1,0 +1,62 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+model Usuario {
+  id           Int       @id @default(autoincrement())
+  nome         String
+  email        String    @unique
+  senha        String
+  tipo         TipoUsuario @default(CLIENTE)
+  ativo        Boolean   @default(true)
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  // Relação com Loja (caso o usuário seja lojista)
+  loja         Loja?
+}
+
+// -------------------------
+
+model Loja {
+  id         Int       @id @default(autoincrement())
+  nome       String
+  email      String    @unique
+  senha      String
+  produtos   Produto[]
+  criadoEm   DateTime  @default(now())
+  usuarioId  Int?      @unique      // ligação com usuário (dono da loja)
+  usuario    Usuario?  @relation(fields: [usuarioId], references: [id])
+}
+
+// -------------------------
+
+model Produto {
+  id         Int       @id @default(autoincrement())
+  nome       String
+  descricao  String?
+  preco      Float
+  imagemUrl  String?
+  lojaId     Int
+  loja       Loja      @relation(fields: [lojaId], references: [id])
+  criadoEm   DateTime  @default(now())
+}
+
+// -------------------------
+
+// Enum para diferenciar tipos de usuários
+enum TipoUsuario {
+  CLIENTE
+  LOJISTA
+  ADMIN
+}
