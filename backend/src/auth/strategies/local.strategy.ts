@@ -8,6 +8,7 @@ export class LocalStrategy extends PassportStrategy(Strategy) {
   constructor(private authService: AuthService) {
     super({
       usernameField: 'email', // por padrão seria "username", mas você usa email
+      passwordField: 'senha',
     });
   }
 
