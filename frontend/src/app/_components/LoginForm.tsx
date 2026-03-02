@@ -3,16 +3,26 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Mail, Lock } from "lucide-react"; // Ícones elegantes
+import { login } from "@/services/api";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log({ email, senha });
-    // Em breve: chamada à API Nest.js para autenticação
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  try {
+    const data = await login(email, senha);
+
+    localStorage.setItem("token", data.access_token);
+
+    window.location.href = "/";
+
+  } catch (error) {
+    alert("Email ou senha incorretos!!!!");
+  }
+};
 
   return (
     <section className="flex items-center justify-center min-h-screen  bg-[#FFF8DC]">
